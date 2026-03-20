@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대장님 | AI Educator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+KR:wght@300;400;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:         #0B0A1A;
+      --bg2:        #0E0D20;
+      --surface:    #15132B;
+      --border:     #2A2745;
+      --accent:     #A855F7;
+      --accent2:    #6366F1;
+      --accent3:    #EC4899;
+      --text:       #E5E7EB;
+      --muted:      #9CA3AF;
+      --card-bg:    #15132B;
+      --glow:       0 0 24px rgba(168,85,247,0.4);
+      --glow2:      0 0 24px rgba(236,72,153,0.3);
+      --font-mono:  'Share Tech Mono', monospace;
+      --font-body:  'Noto Sans KR', sans-serif;
+      --font-title: 'Orbitron', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* scanline effect */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+      pointer-events: none; z-index: 9999;
+    }
+    /* background grid */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(168,85,247,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168,85,247,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── NAVIGATION ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 6vw; height: 64px;
+      background: rgba(11,10,26,0.80);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--font-title); font-size: 1rem;
+      background: linear-gradient(90deg, var(--accent), var(--accent3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-family: var(--font-mono); font-size: 0.8rem;
+      color: var(--muted); letter-spacing: 1px; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); text-decoration: none; }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--accent); transition: transform 0.3s; }
+
+    /* ── HERO SECTION ── */
+    #hero {
+      position: relative; min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+      padding: 0 8vw; z-index: 1; overflow: hidden;
+    }
+    #hero::before {
+      content: '';
+      position: absolute; top: 10%; right: -5%;
+      width: 65vw; height: 65vw; max-width: 750px; max-height: 750px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(168,85,247,0.13) 0%, rgba(99,102,241,0.06) 40%, transparent 70%);
+      pointer-events: none;
+    }
+    #hero::after {
+      content: '';
+      position: absolute; bottom: 5%; left: -5%;
+      width: 40vw; height: 40vw; max-width: 400px; max-height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(236,72,153,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      font-family: var(--font-mono); font-size: 0.8rem;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: 3px; margin-bottom: 1.2rem;
+      opacity: 0; animation: fadeUp 0.6s ease forwards 0.2s;
+    }
+    .hero-title {
+      font-family: var(--font-title);
+      font-size: clamp(2rem, 6vw, 4.5rem); font-weight: 900;
+      line-height: 1.1; letter-spacing: 1px; margin-bottom: 1.5rem;
+      opacity: 0; animation: fadeUp 0.6s ease forwards 0.4s;
+    }
+    .hero-title .accent {
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 16px rgba(168,85,247,0.5));
+    }
+    .hero-sub {
+      font-size: clamp(0.9rem, 2vw, 1.1rem); color: var(--muted);
+      max-width: 520px; margin-bottom: 2.5rem;
+      opacity: 0; animation: fadeUp 0.6s ease forwards 0.6s;
+    }
+    .hero-btns { opacity: 0; animation: fadeUp 0.6s ease forwards 0.8s; }
+    .hero-cta {
+      display: inline-block; font-family: var(--font-mono); font-size: 0.85rem;
+      letter-spacing: 2px; padding: 0.8rem 2.2rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; border: none; border-radius: 10px;
+      box-shadow: 0 0 20px rgba(168,85,247,0.4);
+      transition: box-shadow 0.3s, transform 0.2s;
+    }
+    .hero-cta:hover {
+      box-shadow: 0 0 36px rgba(168,85,247,0.7);
+      transform: translateY(-2px); text-decoration: none; color: #fff;
+    }
+    .cursor-blink { color: var(--accent); animation: blink 1s step-end infinite; font-weight: 300; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ── SECTIONS ── */
+    section { position: relative; z-index: 1; }
+    .section-inner { max-width: 1100px; margin: 0 auto; padding: 100px 6vw; }
+    .section-label {
+      font-family: var(--font-mono); font-size: 0.75rem;
+      background: linear-gradient(90deg, var(--accent), var(--accent3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: 4px; margin-bottom: 0.5rem;
+    }
+    .section-title {
+      font-family: var(--font-title); font-size: clamp(1.5rem, 4vw, 2.5rem);
+      font-weight: 700; margin-bottom: 3rem;
+      border-bottom: 1px solid var(--border); padding-bottom: 1rem;
+    }
+
+    /* ── ABOUT SECTION ── */
+    #about { background: var(--bg2); }
+    .about-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 4rem; align-items: start; }
+
+    .about-terminal {
+      background: rgba(21,19,43,0.7);
+      border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+      font-family: var(--font-mono); font-size: 0.82rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 30px rgba(168,85,247,0.1);
+    }
+    .terminal-bar {
+      background: rgba(42,39,69,0.8);
+      padding: 0.6rem 1rem; display: flex; align-items: center; gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+    .terminal-body { padding: 1.2rem; line-height: 2; color: var(--muted); }
+    .terminal-body .cmd { color: var(--accent); }
+    .terminal-body .val { color: #c4b5fd; }
+
+    .about-text p { color: var(--muted); margin-bottom: 1rem; }
+    .about-text strong { color: var(--text); }
+    .stat-row { display: flex; gap: 2rem; margin-top: 2rem; flex-wrap: wrap; }
+    .stat-num {
+      font-family: var(--font-title); font-size: 2rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 8px rgba(168,85,247,0.4));
+    }
+    .stat-label { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+
+    /* ── COURSES SECTION ── */
+    #courses { background: var(--bg); }
+    .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .card {
+      background: rgba(21,19,43,0.6);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 2rem;
+      position: relative; overflow: hidden;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    }
+    .card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent), var(--accent3));
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .card:hover {
+      border-color: var(--accent); transform: translateY(-6px);
+      box-shadow: 0 8px 32px rgba(168,85,247,0.2);
+    }
+    .card:hover::before { opacity: 1; }
+    .card-icon { font-size: 2rem; margin-bottom: 1.2rem; }
+    .card-title { font-family: var(--font-title); font-size: 0.9rem; font-weight: 700; color: var(--text); letter-spacing: 0.5px; margin-bottom: 0.8rem; }
+    .card-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+    .card-tag {
+      display: inline-block; margin-top: 1.2rem;
+      font-family: var(--font-mono); font-size: 0.7rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      border: 1px solid rgba(168,85,247,0.4);
+      padding: 0.2rem 0.6rem; border-radius: 4px; letter-spacing: 1px;
+    }
+
+    /* ── PORTFOLIO SECTION ── */
+    #portfolio { background: var(--bg2); }
+    .portfolio-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+    .pf-item {
+      background: rgba(21,19,43,0.6);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.8rem;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    }
+    .pf-item:hover {
+      border-color: var(--accent); transform: translateY(-4px);
+      box-shadow: 0 8px 28px rgba(168,85,247,0.15);
+    }
+    .pf-num {
+      font-family: var(--font-mono); font-size: 0.7rem;
+      background: linear-gradient(90deg, var(--accent), var(--accent3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 0.8rem;
+    }
+    .pf-item h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+    .pf-item p { font-size: 0.85rem; color: var(--muted); }
+
+    /* ── CONTACT & FOOTER ── */
+    footer {
+      position: relative; z-index: 1;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+    .footer-inner {
+      max-width: 1100px; margin: 0 auto;
+      padding: 60px 6vw;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 1.5rem;
+    }
+    .footer-title {
+      font-family: var(--font-title); font-size: 1.4rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 12px rgba(168,85,247,0.5));
+    }
+    .footer-email { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); }
+    .footer-email a { color: var(--accent); text-decoration: none; }
+    .sns-links { display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center; }
+    .sns-btn {
+      font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 1px;
+      padding: 0.5rem 1.2rem;
+      border: 1px solid var(--border); border-radius: 8px; color: var(--muted);
+      transition: border-color 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+    .sns-btn:hover {
+      border-color: var(--accent); color: var(--accent);
+      box-shadow: 0 0 12px rgba(168,85,247,0.3); text-decoration: none;
+    }
+    .footer-copy { font-family: var(--font-mono); font-size: 0.72rem; color: #3d3660; margin-top: 1rem; }
+
+    /* CONTACT FORM */
+    .contact-form-wrap {
+      width: 100%; max-width: 560px;
+      background: rgba(21,19,43,0.6);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 2rem;
+      backdrop-filter: blur(12px);
+      text-align: left;
+    }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label {
+      display: block; font-family: var(--font-mono); font-size: 0.72rem;
+      color: var(--accent); letter-spacing: 2px; margin-bottom: 0.4rem;
+    }
+    .form-group input, .form-group textarea {
+      width: 100%; background: rgba(11,10,26,0.7);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.7rem 1rem; color: var(--text);
+      font-family: var(--font-body); font-size: 0.88rem;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(168,85,247,0.2);
+    }
+    .form-group textarea { resize: vertical; min-height: 110px; }
+    .submit-btn {
+      width: 100%; font-family: var(--font-mono); font-size: 0.85rem;
+      letter-spacing: 2px; padding: 0.85rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; border: none; border-radius: 10px; cursor: pointer;
+      box-shadow: 0 0 20px rgba(168,85,247,0.35);
+      transition: box-shadow 0.3s, transform 0.2s;
+    }
+    .submit-btn:hover {
+      box-shadow: 0 0 36px rgba(168,85,247,0.6);
+      transform: translateY(-2px);
+    }
+    .form-success {
+      display: none; text-align: center; padding: 2rem;
+      font-family: var(--font-mono); color: var(--accent); font-size: 0.85rem;
+      border: 1px solid rgba(168,85,247,0.4); border-radius: 14px;
+    }
+
+    /* SCROLL TO TOP BUTTON */
+    .scroll-top {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 200;
+      width: 42px; height: 42px;
+      background: rgba(21,19,43,0.8);
+      border: 1px solid var(--border); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--accent); font-size: 1.1rem;
+      backdrop-filter: blur(8px);
+      opacity: 0; pointer-events: none; transition: opacity 0.3s, box-shadow 0.2s;
+    }
+    .scroll-top.show { opacity: 1; pointer-events: all; }
+    .scroll-top:hover { box-shadow: 0 0 16px rgba(168,85,247,0.4); border-color: var(--accent); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 900px) {
+      .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .card-grid { grid-template-columns: 1fr; }
+      .portfolio-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { 
+        display: none; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; 
+        background: rgba(11,10,26,0.97); border-bottom: 1px solid var(--border); padding: 1.5rem 6vw; gap: 1.2rem; 
+      }
+      .nav-links.open { display: flex; }
+      .hamburger { display: flex; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <span class="nav-logo">대장님_</span>
+  <button class="hamburger" id="menuBtn" aria-label="메뉴 열기">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="javascript:void(0)" data-target="about">자기소개</a></li>
+    <li><a href="javascript:void(0)" data-target="courses">강의 과목</a></li>
+    <li><a href="javascript:void(0)" data-target="portfolio">포트폴리오</a></li>
+    <li><a href="javascript:void(0)" data-target="contact">연락처</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <p class="hero-tag">// AI_EDUCATOR.init()</p>
+  <h1 class="hero-title">
+    AI 시대의 여정을<br/>
+    함께하는<br/>
+    <span class="accent">대장님</span><span class="cursor-blink">|</span>
+  </h1>
+  <p class="hero-sub">
+    인공지능을 두려움 없이, 누구나 실무에서 바로 쓸 수 있도록—<br/>
+    현장 중심의 AI 교육으로 당신의 내일을 설계합니다.
+  </p>
+  <div class="hero-btns">
+    <a class="hero-cta" href="javascript:void(0)" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">더 알아보기 →</a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <p class="section-label reveal">// 01_ABOUT</p>
+    <h2 class="section-title reveal">자기소개</h2>
+    <div class="about-grid">
+      <div class="reveal">
+        <div class="about-terminal">
+          <div class="terminal-bar">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span style="margin-left:8px;font-family:var(--font-mono);font-size:0.7rem;color:#555">profile.json</span>
+          </div>
+          <div class="terminal-body">
+            <div>{</div>
+            <div>&nbsp;&nbsp;<span class="cmd">"name"</span>: <span class="val">"대장님"</span>,</div>
+            <div>&nbsp;&nbsp;<span class="cmd">"role"</span>: <span class="val">"AI Educator"</span>,</div>
+            <div>&nbsp;&nbsp;<span class="cmd">"skills"</span>: [</div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="val">"ChatGPT"</span>, <span class="val">"Gemini"</span>, <span class="val">"Claude"</span>,</div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="val">"Notion"</span>, <span class="val">"Canva"</span>, <span class="val">"Make"</span>,</div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="val">"업무자동화"</span>, <span class="val">"콘텐츠제작"</span></div>
+            <div>&nbsp;&nbsp;],</div>
+            <div>&nbsp;&nbsp;<span class="cmd">"experience"</span>: <span class="val">"3년+"</span>,</div>
+            <div>&nbsp;&nbsp;<span class="cmd">"students"</span>: <span class="val">500</span>,</div>
+            <div>&nbsp;&nbsp;<span class="cmd">"companies"</span>: <span class="val">10</span></div>
+            <div>}</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-text reveal">
+        <p>안녕하세요, AI 교육 강사 <strong>대장님</strong>입니다.<br/>복잡하고 어렵게 느껴지는 AI를 <strong>누구나 쉽고 재미있게</strong> 배울 수 있도록 돕는 것이 저의 사명입니다.</p>
+        <p>기업 임직원부터 1인 창업가, 프리랜서까지—다양한 현장에서 AI 도구 활용 교육을 진행해 왔습니다. 단순한 기술 소개를 넘어, 수강생 각자의 <strong>업무와 삶에 AI를 연결</strong>하는 실질적인 교육을 지향합니다.</p>
+        <p>"AI를 배우는 것이 아니라, AI와 함께 성장하는 것"—이 철학을 담아 매 강의를 설계합니다.</p>
+        <div class="stat-row">
+          <div class="stat"><div class="stat-num">500+</div><div class="stat-label">수강생</div></div>
+          <div class="stat"><div class="stat-num">3년+</div><div class="stat-label">강의 경력</div></div>
+          <div class="stat"><div class="stat-num">10+</div><div class="stat-label">기업 강의</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COURSES -->
+<section id="courses">
+  <div class="section-inner">
+    <p class="section-label reveal">// 02_COURSES</p>
+    <h2 class="section-title reveal">강의 과목</h2>
+    <div class="card-grid">
+      <div class="card reveal">
+        <div class="card-icon">🎬</div>
+        <div class="card-title">AI 활용 콘텐츠 제작</div>
+        <p class="card-desc">ChatGPT, Claude, Midjourney, Canva AI 등 생성형 AI 도구를 활용해 블로그·SNS·영상 콘텐츠를 빠르고 효과적으로 제작하는 실전 과정입니다.</p>
+        <span class="card-tag">CONTENT</span>
+      </div>
+      <div class="card reveal" style="transition-delay:0.1s">
+        <div class="card-icon">🤝</div>
+        <div class="card-title">AI 협업 도구 활용</div>
+        <p class="card-desc">Notion AI, Microsoft Copilot, Slack AI 등 팀 업무에 최적화된 AI 협업 툴을 익히고, 팀원들과 함께 스마트하게 일하는 방법을 배웁니다.</p>
+        <span class="card-tag">COLLABORATION</span>
+      </div>
+      <div class="card reveal" style="transition-delay:0.2s">
+        <div class="card-icon">⚡</div>
+        <div class="card-title">AI 활용 업무 생산성 향상</div>
+        <p class="card-desc">반복 업무 자동화(Make, Zapier), 문서 작성 AI, 데이터 정리까지—AI로 하루 2시간을 되찾는 업무 혁신 기술을 전수합니다.</p>
+        <span class="card-tag">PRODUCTIVITY</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="portfolio">
+  <div class="section-inner">
+    <p class="section-label reveal">// 03_PORTFOLIO</p>
+    <h2 class="section-title reveal">포트폴리오</h2>
+    <div class="portfolio-list">
+      <div class="pf-item reveal">
+        <div class="pf-num">01 ///</div>
+        <h3>기업 임직원 AI 리터러시 교육</h3>
+        <p>중견 제조기업 전 직원 대상 ChatGPT 업무 활용 워크숍 (총 8회, 200명+)</p>
+      </div>
+      <div class="pf-item reveal">
+        <div class="pf-num">02 ///</div>
+        <h3>1인 창업가 AI 콘텐츠 마케팅 과정</h3>
+        <p>온라인 강의 플랫폼 출시·운영. 누적 수강생 300명 이상 달성</p>
+      </div>
+      <div class="pf-item reveal">
+        <div class="pf-num">03 ///</div>
+        <h3>공공기관 디지털 전환 AI 강의</h3>
+        <p>지자체 공무원 대상 AI 업무 자동화 실습 교육 설계 및 진행</p>
+      </div>
+      <div class="pf-item reveal">
+        <div class="pf-num">04 ///</div>
+        <h3>유튜브 AI 교육 채널 운영</h3>
+        <p>AI 도구 리뷰·튜토리얼 영상 제작 및 구독자 커뮤니티 운영</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT & FOOTER -->
+<footer id="contact">
+  <div class="footer-inner">
+    <div class="footer-title">대장님_</div>
+    <p style="font-size:0.88rem;color:var(--muted);max-width:420px;">AI 기술의 가능성을 함께 탐험하고, 실무에 바로 적용할 수 있는 실용적인 교육을 제공합니다.</p>
+    <p class="footer-email">📧 <a href="mailto:daejang@example.com">daejang@example.com</a></p>
+    <div class="sns-links">
+      <a class="sns-btn" href="#">링크드인</a>
+      <a class="sns-btn" href="#">카카오톡 채널</a>
+    </div>
+
+    <!-- Contact Form -->
+    <div class="contact-form-wrap">
+      <div id="contactForm">
+        <form name="contact" onsubmit="handleSubmit(event)">
+          <div class="form-group">
+            <label>성함</label>
+            <input type="text" name="name" placeholder="이름을 입력하세요" required />
+          </div>
+          <div class="form-group">
+            <label>이메일 주소</label>
+            <input type="email" name="email" placeholder="이메일을 입력하세요" required />
+          </div>
+          <div class="form-group">
+            <label>내용</label>
+            <textarea name="message" placeholder="문의 내용을 자유롭게 작성해 주세요" required></textarea>
+          </div>
+          <button type="submit" class="submit-btn">확인 →</button>
+        </form>
+      </div>
+      <div class="form-success" id="formSuccess">
+        <div style="font-size:2rem;margin-bottom:1rem">✓</div>
+        메시지가 전송되었습니다!<br/>
+        <span style="color:var(--muted);font-size:0.8rem">빠른 시일 내에 답변드리겠습니다.</span>
+        <br/><br/>
+        <button onclick="resetForm()" class="submit-btn" style="width:auto;padding:0.6rem 1.6rem;">← 돌아가기</button>
+      </div>
+    </div>
+
+    <p class="footer-copy">© 2025 대장님 · AI Educator · All rights reserved.</p>
+  </div>
+</footer>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  // Mobile Menu Toggle
+  const menuBtn = document.getElementById('menuBtn');
+  const navLinks = document.getElementById('navLinks');
+  menuBtn.addEventListener('click', () => navLinks.classList.toggle('open'));
+
+  // Smooth Scroll Navigation
+  navLinks.querySelectorAll('a[data-target]').forEach(a => {
+    a.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      const target = document.getElementById(a.dataset.target);
+      if (target) {
+        const offset = 64; // nav height
+        const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - offset;
+        window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+      }
+    });
+  });
+
+  // Reveal Animations on Scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Scroll to Top Button Visibility
+  const scrollTopBtn = document.getElementById('scrollTop');
+  window.addEventListener('scroll', () => {
+    scrollTopBtn.classList.toggle('show', window.scrollY > 400);
+  });
+
+  // Contact Form Logic
+  function resetForm() {
+    const formContainer = document.getElementById('contactForm');
+    formContainer.querySelector('form').reset();
+    formContainer.style.display = 'block';
+    document.getElementById('formSuccess').style.display = 'none';
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    // Simulate form submission
+    const formContainer = document.getElementById('contactForm');
+    const successContainer = document.getElementById('formSuccess');
+    
+    // UI Feedback
+    formContainer.style.display = 'none';
+    successContainer.style.display = 'block';
+    
+    // Note: To use real backend (like Netlify), add 'method="POST" data-netlify="true"' to form tag
+  }
+</script>
+</body>
+</html>
