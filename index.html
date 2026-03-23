@@ -6,6 +6,8 @@
   <title>대장님 | AI Educator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+KR:wght@300;400;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
+  <!-- EmailJS SDK 추가 -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
   <style>
     :root {
       --bg:         #0B0A1A;
@@ -312,8 +314,10 @@
       color: #fff; border: none; border-radius: 10px; cursor: pointer;
       box-shadow: 0 0 20px rgba(168,85,247,0.35);
       transition: box-shadow 0.3s, transform 0.2s;
+      display: flex; align-items: center; justify-content: center;
     }
-    .submit-btn:hover {
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .submit-btn:hover:not(:disabled) {
       box-shadow: 0 0 36px rgba(168,85,247,0.6);
       transform: translateY(-2px);
     }
@@ -505,20 +509,21 @@
     <!-- Contact Form -->
     <div class="contact-form-wrap">
       <div id="contactForm">
-        <form name="contact" onsubmit="handleSubmit(event)">
+        <!-- id를 추가하여 EmailJS가 참조할 수 있게 함 -->
+        <form id="emailForm" onsubmit="handleSubmit(event)">
           <div class="form-group">
             <label>성함</label>
-            <input type="text" name="name" placeholder="이름을 입력하세요" required />
+            <input type="text" name="name" id="name" placeholder="이름을 입력하세요" required />
           </div>
           <div class="form-group">
             <label>이메일 주소</label>
-            <input type="email" name="email" placeholder="이메일을 입력하세요" required />
+            <input type="email" name="email" id="email" placeholder="이메일을 입력하세요" required />
           </div>
           <div class="form-group">
             <label>내용</label>
-            <textarea name="message" placeholder="문의 내용을 자유롭게 작성해 주세요" required></textarea>
+            <textarea name="message" id="message" placeholder="문의 내용을 자유롭게 작성해 주세요" required></textarea>
           </div>
-          <button type="submit" class="submit-btn">확인 →</button>
+          <button type="submit" id="submitBtn" class="submit-btn">확인 →</button>
         </form>
       </div>
       <div class="form-success" id="formSuccess">
@@ -537,6 +542,11 @@
 <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 
 <script>
+  // 1. EmailJS 초기화 (본인의 Public Key로 변경하세요)
+  (function() {
+      emailjs.init("fF84uFKRnZnjQOAoI"); 
+  })();
+
   // Mobile Menu Toggle
   const menuBtn = document.getElementById('menuBtn');
   const navLinks = document.getElementById('navLinks');
@@ -570,22 +580,41 @@
   // Contact Form Logic
   function resetForm() {
     const formContainer = document.getElementById('contactForm');
-    formContainer.querySelector('form').reset();
+    const form = document.getElementById('emailForm');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    form.reset();
+    submitBtn.disabled = false;
+    submitBtn.innerText = "확인 →";
+    
     formContainer.style.display = 'block';
     document.getElementById('formSuccess').style.display = 'none';
   }
 
   function handleSubmit(e) {
     e.preventDefault();
-    // Simulate form submission
+    
     const formContainer = document.getElementById('contactForm');
     const successContainer = document.getElementById('formSuccess');
-    
-    // UI Feedback
-    formContainer.style.display = 'none';
-    successContainer.style.display = 'block';
-    
-    // Note: To use real backend (like Netlify), add 'method="POST" data-netlify="true"' to form tag
+    const submitBtn = document.getElementById('submitBtn');
+
+    // 전송 중 상태 표시
+    submitBtn.disabled = true;
+    submitBtn.innerText = "전송 중...";
+
+    // 2. EmailJS 실제 전송 로직
+    // YOUR_SERVICE_ID와 YOUR_TEMPLATE_ID를 본인의 값으로 변경하세요.
+    emailjs.sendForm('service_yoy4s1w', 'template_6otgoit', '#emailForm')
+      .then(function() {
+        // 전송 성공 시 UI 변경
+        formContainer.style.display = 'none';
+        successContainer.style.display = 'block';
+      }, function(error) {
+        // 전송 실패 시
+        alert("메일 전송에 실패했습니다. 잠시 후 다시 시도해 주세요. 에러: " + JSON.stringify(error));
+        submitBtn.disabled = false;
+        submitBtn.innerText = "확인 →";
+      });
   }
 </script>
 </body>
